@@ -1,5 +1,8 @@
 package trueLessons.TrueLessons.modules.course;
 
+import trueLessons.TrueLessons.common.exception.ConflictException;
+import trueLessons.TrueLessons.modules.enrollment.EnrollmentRepository;
+import trueLessons.TrueLessons.modules.coursereview.CourseReviewRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import trueLessons.TrueLessons.common.exception.NotFoundException;
@@ -22,6 +25,8 @@ import java.util.stream.Collectors;
 public class CourseService {
 
   private final CourseRepository courseRepository;
+  private final EnrollmentRepository enrollmentRepository;
+  private final CourseReviewRepository courseReviewRepository;
   private final UserRepository userRepository;
   private final CategoryRepository categoryRepository;
   private final TagRepository tagRepository;
@@ -29,11 +34,15 @@ public class CourseService {
   public CourseService(CourseRepository courseRepository,
                        UserRepository userRepository,
                        CategoryRepository categoryRepository,
-                       TagRepository tagRepository) {
+                       TagRepository tagRepository,
+                       EnrollmentRepository enrollmentRepository,
+                       CourseReviewRepository courseReviewRepository) {
     this.courseRepository = courseRepository;
     this.userRepository = userRepository;
     this.categoryRepository = categoryRepository;
     this.tagRepository = tagRepository;
+    this.enrollmentRepository = enrollmentRepository;
+    this.courseReviewRepository = courseReviewRepository;
   }
 
   @Transactional
@@ -125,9 +134,12 @@ public class CourseService {
   public void delete(Long id) {
     Course course = courseRepository.findById(id)
             .orElseThrow(() -> new NotFoundException("Course", id));
+    if (!enrollmentRepository.findByCourseId(id).isEmpty()
+            || !courseReviewRepository.findByCourseId(id).isEmpty()) {
+      throw new ConflictException(
+              "Course " + id + " has enrollments or reviews and cannot be deleted");
+    }
 
-    // Каскад Course -> Module -> Lesson -> Assignment сработает через orphanRemoval/ALL.
-    // Enrollment и CourseReview не каскадные — удаляем явно, чтобы не нарушить FK.
     courseRepository.delete(course);
   }
 

@@ -1,7 +1,9 @@
 package trueLessons.TrueLessons.modules.assignment;
 
+import trueLessons.TrueLessons.modules.submission.SubmissionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import trueLessons.TrueLessons.common.exception.ConflictException;
 import trueLessons.TrueLessons.common.exception.NotFoundException;
 import trueLessons.TrueLessons.modules.assignment.dto.AssignmentRequest;
 import trueLessons.TrueLessons.modules.assignment.dto.AssignmentResponse;
@@ -16,12 +18,15 @@ import java.util.stream.Collectors;
 public class AssignmentService {
 
   private final AssignmentRepository assignmentRepository;
+  private final SubmissionRepository submissionRepository;
   private final LessonRepository lessonRepository;
 
   public AssignmentService(AssignmentRepository assignmentRepository,
-                           LessonRepository lessonRepository) {
+                           LessonRepository lessonRepository,
+                           SubmissionRepository submissionRepository) {
     this.assignmentRepository = assignmentRepository;
     this.lessonRepository = lessonRepository;
+    this.submissionRepository = submissionRepository;
   }
 
   @Transactional
@@ -80,6 +85,11 @@ public class AssignmentService {
   public void delete(Long id) {
     Assignment a = assignmentRepository.findById(id)
             .orElseThrow(() -> new NotFoundException("Assignment", id));
+    if (!submissionRepository.findByAssignmentId(id).isEmpty()) {
+      throw new ConflictException(
+              "Assignment " + id + " has submissions and cannot be deleted");
+    }
+
     assignmentRepository.delete(a);
   }
 
