@@ -51,7 +51,8 @@ class QuizServiceTest {
             .questions(List.of(q1, q2)).build();
 
     when(userRepository.findById(1L)).thenReturn(Optional.of(student));
-    when(quizRepository.findWithQuestionsAndOptions(200L)).thenReturn(Optional.of(quiz));
+    when(quizRepository.findWithQuestionsById(200L)).thenReturn(Optional.of(quiz));
+    when(quizRepository.findQuestionsWithOptionsByQuizId(200L)).thenReturn(quiz.getQuestions());
     when(quizSubmissionRepository.save(any())).thenAnswer(inv -> {
       QuizSubmission qs = inv.getArgument(0);
       qs.setId(300L);
@@ -59,7 +60,7 @@ class QuizServiceTest {
     });
 
     var result = quizService.take(new QuizSubmissionRequest(
-            200L, 1L, Map.of(100L, 10L, 101L, 21L)));
+            200L, 1L, Map.of("100", 10L, "101", 21L)));
 
     assertThat(result.score()).isEqualTo(50);
   }
@@ -72,10 +73,11 @@ class QuizServiceTest {
     Quiz quiz = Quiz.builder().id(200L).questions(List.of(q)).build();
 
     when(userRepository.findById(1L)).thenReturn(Optional.of(student));
-    when(quizRepository.findWithQuestionsAndOptions(200L)).thenReturn(Optional.of(quiz));
+    when(quizRepository.findWithQuestionsById(200L)).thenReturn(Optional.of(quiz));
+    when(quizRepository.findQuestionsWithOptionsByQuizId(200L)).thenReturn(quiz.getQuestions());
 
     assertThatThrownBy(() -> quizService.take(
-            new QuizSubmissionRequest(200L, 1L, Map.of(100L, 999L))))
+            new QuizSubmissionRequest(200L, 1L, Map.of("100", 999L))))
             .isInstanceOf(trueLessons.TrueLessons.common.exception.ValidationException.class);
   }
 }
