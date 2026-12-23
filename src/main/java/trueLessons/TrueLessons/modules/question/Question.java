@@ -24,6 +24,7 @@ public class Question {
 
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)
+  @Builder.Default
   private Type type = Type.SINGLE_CHOICE;
 
   @ManyToOne(fetch = FetchType.LAZY, optional = false)

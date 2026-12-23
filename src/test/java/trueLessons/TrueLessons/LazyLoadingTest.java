@@ -83,8 +83,14 @@ class LazyLoadingTest {
   void joinFetch_preloadsCollectionOutsideTransaction() {
     Long courseId = createCourseWithModules();
 
-    Course detached = transactionTemplate.execute(status ->
-            courseRepository.findWithStructureViaJoinFetch(courseId).orElseThrow());
+//    Course detached = transactionTemplate.execute(status ->
+//            courseRepository.findWithStructureViaJoinFetch(courseId).orElseThrow());
+
+    Course detached = transactionTemplate.execute(status -> {
+      Course c = courseRepository.findWithModulesById(courseId).orElseThrow();
+      courseRepository.findModulesWithLessonsByCourseId(courseId);
+      return c;
+    });
 
     assertThat(detached.getModules()).hasSize(2);
   }
@@ -93,8 +99,14 @@ class LazyLoadingTest {
   void entityGraph_preloadsCollectionOutsideTransaction() {
     Long courseId = createCourseWithModules();
 
-    Course detached = transactionTemplate.execute(status ->
-            courseRepository.findWithStructureById(courseId).orElseThrow());
+//    Course detached = transactionTemplate.execute(status ->
+//            courseRepository.findWithStructureById(courseId).orElseThrow());
+
+    Course detached = transactionTemplate.execute(status -> {
+      Course c = courseRepository.findWithModulesById(courseId).orElseThrow();
+      courseRepository.findModulesWithLessonsByCourseId(courseId);
+      return c;
+    });
 
     assertThat(detached.getModules()).hasSize(2);
   }

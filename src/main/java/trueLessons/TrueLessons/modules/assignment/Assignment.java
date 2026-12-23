@@ -30,6 +30,7 @@ public class Assignment {
   private LocalDate dueDate;
 
   @Column(nullable = false)
+  @Builder.Default
   private Integer maxScore = 100;
 
   @ManyToOne(fetch = FetchType.LAZY, optional = false)

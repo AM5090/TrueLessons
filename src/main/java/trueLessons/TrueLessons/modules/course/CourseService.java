@@ -90,9 +90,16 @@ public class CourseService {
     return toResponse(course);
   }
 
+//  public CourseResponse findWithStructure(Long id) {
+//    Course course = courseRepository.findWithStructureViaJoinFetch(id)
+//            .orElseThrow(() -> new NotFoundException("Course", id));
+//    return toResponse(course);
+//  }
+
   public CourseResponse findWithStructure(Long id) {
-    Course course = courseRepository.findWithStructureViaJoinFetch(id)
+    Course course = courseRepository.findWithModulesById(id)
             .orElseThrow(() -> new NotFoundException("Course", id));
+    courseRepository.findModulesWithLessonsByCourseId(id);
     return toResponse(course);
   }
 

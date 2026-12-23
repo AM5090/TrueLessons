@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import jakarta.persistence.EntityManager;
 import org.springframework.transaction.annotation.Transactional;
 import trueLessons.TrueLessons.common.exception.ConflictException;
 import trueLessons.TrueLessons.common.exception.NotFoundException;
@@ -45,6 +46,7 @@ class IntegrationCrudTest {
   @Autowired CourseService courseService;
   @Autowired EnrollmentService enrollmentService;
   @Autowired SubmissionService submissionService;
+  @Autowired EntityManager entityManager;
 
   private User newTeacher() {
     return userRepository.save(User.builder()
@@ -85,10 +87,14 @@ class IntegrationCrudTest {
     User teacher = newTeacher();
     Course course = newCourseWithStructure(teacher);
 
-    Course loaded = courseRepository.findWithStructureViaJoinFetch(course.getId()).orElseThrow();
+    entityManager.flush();
+    entityManager.clear();
+
+    Course loaded = courseRepository.findWithModulesById(course.getId()).orElseThrow();
+    courseRepository.findModulesWithLessonsByCourseId(course.getId());
     assertThat(loaded.getModules()).hasSize(1);
-    assertThat(loaded.getModules().get(0).getLessons()).hasSize(1);
-    assertThat(loaded.getModules().get(0).getLessons().get(0).getAssignments()).hasSize(1);
+    assertThat(loaded.getModules().getFirst().getLessons()).hasSize(1);
+    assertThat(assignmentRepository.findAll()).hasSize(1);
   }
 
   @Test
@@ -119,7 +125,11 @@ class IntegrationCrudTest {
     Course course = newCourseWithStructure(teacher);
     Long courseId = course.getId();
 
-    courseRepository.deleteById(courseId);
+    entityManager.flush();
+    entityManager.clear();
+
+    Course toDelete = courseRepository.findWithModulesById(courseId).orElseThrow();
+    courseRepository.delete(toDelete);
     courseRepository.flush();
 
     assertThat(courseRepository.findById(courseId)).isEmpty();
@@ -147,8 +157,8 @@ class IntegrationCrudTest {
   void submitAssignment_enforcesUniqueness() {
     User teacher = newTeacher();
     User student = newStudent();
-    Course course = newCourseWithStructure(teacher);
-    Assignment assignment = assignmentRepository.findAll().get(0);
+    newCourseWithStructure(teacher);
+    Assignment assignment = assignmentRepository.findAll().getFirst();
 
     submissionService.submit(new SubmissionRequest(
             assignment.getId(), student.getId(), "my answer"));

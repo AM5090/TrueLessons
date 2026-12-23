@@ -22,6 +22,7 @@ public class Enrollment {
 
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)
+  @Builder.Default
   private Status status = Status.ACTIVE;
 
   @ManyToOne(fetch = FetchType.LAZY, optional = false)

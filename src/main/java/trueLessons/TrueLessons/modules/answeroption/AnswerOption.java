@@ -20,6 +20,7 @@ public class AnswerOption {
   private String text;
 
   @Column(nullable = false)
+  @Builder.Default
   private Boolean isCorrect = false;
 
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
