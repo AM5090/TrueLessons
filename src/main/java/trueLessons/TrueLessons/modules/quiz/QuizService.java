@@ -75,8 +75,9 @@ public class QuizService {
   }
 
   public QuizResponse findWithQuestions(Long id) {
-    Quiz q = quizRepository.findWithQuestionsAndOptions(id)
+    Quiz q = quizRepository.findWithQuestionsById(id)
             .orElseThrow(() -> new NotFoundException("Quiz", id));
+    quizRepository.findQuestionsWithOptionsByQuizId(id);
     return toResponse(q);
   }
 
@@ -95,8 +96,9 @@ public class QuizService {
       throw new ValidationException("User " + req.studentId() + " is not a STUDENT");
     }
 
-    Quiz quiz = quizRepository.findWithQuestionsAndOptions(req.quizId())
+    Quiz quiz = quizRepository.findWithQuestionsById(req.quizId())
             .orElseThrow(() -> new NotFoundException("Quiz", req.quizId()));
+    quizRepository.findQuestionsWithOptionsByQuizId(req.quizId());
 
     if (quiz.getQuestions() == null || quiz.getQuestions().isEmpty()) {
       throw new ValidationException("Quiz " + req.quizId() + " has no questions");
@@ -105,9 +107,9 @@ public class QuizService {
     int totalQuestions = quiz.getQuestions().size();
     int correct = 0;
 
-    Map<Long, Long> answers = req.answers();
+    Map<String, Long> answers = req.answers();
     for (Question question : quiz.getQuestions()) {
-      Long selectedOptionId = answers.get(question.getId());
+      Long selectedOptionId = answers.get(String.valueOf(question.getId()));
       if (selectedOptionId == null) {
         continue;
       }

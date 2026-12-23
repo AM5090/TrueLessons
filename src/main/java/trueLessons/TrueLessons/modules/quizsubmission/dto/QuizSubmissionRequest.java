@@ -7,5 +7,5 @@ import java.util.Map;
 public record QuizSubmissionRequest(
         @NotNull Long quizId,
         @NotNull Long studentId,
-        @NotNull Map<Long, Long> answers
+        @NotNull Map<String, Long> answers
 ) {}

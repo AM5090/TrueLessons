@@ -51,9 +51,12 @@ public class GlobalExceptionHandler {
     return ResponseEntity.status(HttpStatus.BAD_REQUEST)
             .body(ErrorResponse.of(400, "Bad Request", ex.getMessage(), req.getRequestURI()));
   }
+  private static final org.slf4j.Logger log =
+          org.slf4j.LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
   @ExceptionHandler(Exception.class)
   public ResponseEntity<ErrorResponse> handleGeneric(Exception ex, HttpServletRequest req) {
+    log.error("Unhandled exception on {} {}", req.getMethod(), req.getRequestURI(), ex);
     return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
             .body(ErrorResponse.of(500, "Internal Server Error",
                     "Unexpected error occurred", req.getRequestURI()));
